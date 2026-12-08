@@ -49,8 +49,40 @@ To try content without publishing: turn on **Enable Dev Mode** in World2Web's se
 ## Customizing (advanced)
 
 Site name, theme and URL layout are World2Web settings in Foundry; most people never need more.
+The options below need `@world2web/site` 0.24.0 or later (Publish to Web updates it), and some
+familiarity with Git, Node.js and Astro.
 
-To change the site's code itself, copy the source of
+- **Add to the site without taking it over.** Two spots are left empty for you to fill, and the
+  rest of the site keeps updating as usual:
+  - `src/components/PostExtras.astro` is shown on every post, under its title, author and tags,
+    and is included in search. It gets the post as `Astro.props.post`.
+  - `src/lib/browse.ts` changes the Browse list on a world's page. Export
+    `customizeBrowse(world, items)` and return the entries to show, for example to add a link to
+    a page of your own:
+
+    ```ts
+    import type { BrowseItem } from "@world2web/site/browse";
+
+    export async function customizeBrowse(world: string, items: BrowseItem[]): Promise<BrowseItem[]> {
+      return [...items, { title: "Sessions", href: `/${world}/sessions/` }];
+    }
+    ```
+
+  Pages of your own go in `src/pages/` as in any Astro site, and can use the site's layout and
+  helpers through the same relative imports the site's own pages use (`../layouts/Layout.astro`,
+  `../lib/posts`).
+- **Replace any part of the site.** Any file in
+  [`packages/site/src`](https://github.com/gludington/world2web/tree/main/packages/site/src) can be
+  replaced by a file at the same path here: `src/pages/index.astro` replaces the homepage,
+  `src/styles/tokens.css` the theme's colors and fonts. Copy the original from
+  `node_modules/@world2web/site/src/` as a starting point. A replaced file no longer gets updates,
+  so prefer the two spots above where they're enough. Your editor may flag the copy's imports of
+  files you didn't copy; they still work when the site builds.
+
+The build log names each of your files it uses. `npm run dev` picks up a file added or removed
+without a restart, and delete a file to go back to the original.
+
+To take over the site's code entirely instead, copy the source of
 [`@world2web/site`](https://github.com/gludington/world2web/tree/main/packages/site) into this
 repo and turn off **Keep Site Up to Date** in World2Web's settings, so publishing stops changing
 your site's version. From then on, updating the site is up to you.
